@@ -20,6 +20,20 @@ You can add tasks, view them in a table, mark them as done, and delete them. Tas
 - C++17 (classes, STL containers and algorithms, `std::filesystem`)
 - [nlohmann/json](https://github.com/nlohmann/json) for saving and loading tasks
 
+## Building
+
+Requires a C++17 compiler.
+
+**Visual Studio:** create an empty C++ console project, add all the code files and headers (Project > Add Existing Item), then build and run.
+
+**g++:**
+
+```
+g++ -O2 main.cpp date.cpp tasks.cpp -o todo
+```
+
+Then run `todo.exe` on Windows or `./todo` on Linux and macOS.
+
 ## Project structure
 
 | File | Purpose |
