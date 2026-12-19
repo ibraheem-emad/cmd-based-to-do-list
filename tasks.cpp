@@ -1,6 +1,7 @@
 #include "tasks.h"
 #include <iostream>
-#include <nlohmann\json.hpp>
+#include "nlohmann/json.hpp"
+#include "console.h"
 
 void tasks::display_name() const
 {
@@ -51,21 +52,21 @@ void tasks::change_completion_state()
 	if (completion_state == true) 
 	{ 
 
-		system("cls");
+		clear_screen();
 		completion_state = false;
 	   
 		std::cout << "task's state been changed from (completed) to (not completed)\n\n";
-		system("pause");
+		pause_screen();
 
 	}
 	else 
 	{ 
 
-		system("cls");
+		clear_screen();
 		completion_state = true; 
 
 		std::cout << "task's state been changed from (not completed) to (completed)\n\n";
-		system("pause");
+		pause_screen();
 
 	}
 

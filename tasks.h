@@ -1,7 +1,7 @@
 #pragma once
 #include <string>
 #include "date.h"
-#include <nlohmann\json.hpp>
+#include "nlohmann/json.hpp"
 
 class tasks
 {

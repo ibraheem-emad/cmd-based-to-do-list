@@ -1,7 +1,12 @@
-﻿#include <iostream>
+#include <iostream>
 #include <vector>
 #include <fstream>
 #include <cstdlib>
+#include <iomanip>
+#include <limits>
+#include <algorithm>
+#include <filesystem>
+#include "console.h"
 #include "nlohmann/json.hpp"
 #include "tasks.h"
 
@@ -9,13 +14,19 @@ using json = nlohmann::json;
 
 void save_tasks_to_json(const std::vector<tasks>& tasks_list)
 {
-    std::ofstream output("data.json");
+    std::ofstream output("data.json.tmp");
     if (output.is_open())
     {
         nlohmann::json j(tasks_list);
         output << std::setw(4) << j << std::endl;
         output.close();
 
+        std::error_code ec;
+        std::filesystem::rename("data.json.tmp", "data.json", ec);
+        if (ec)
+        {
+            std::cerr << "Error saving 'data.json': " << ec.message() << std::endl;
+        }
     }
     else {
         std::cerr << "Error opening 'data.json' for writing" << std::endl;
@@ -27,21 +38,38 @@ void load_tasks_from_json(std::vector<tasks>& tasks_list)
     std::ifstream input("data.json");
     if (input.is_open())
     {
-        nlohmann::json loaded_json;
-        input >> loaded_json;
-        input.close();
-
-        tasks_list.clear(); // Clear the existing vector
-        for (const auto& element : loaded_json)
+        try
         {
-            tasks task;
-            element.get_to(task);
-            tasks_list.push_back(task);
+            nlohmann::json loaded_json;
+            input >> loaded_json;
+            input.close();
+
+            tasks_list.clear();
+            for (const auto& element : loaded_json)
+            {
+                tasks task;
+                element.get_to(task);
+                tasks_list.push_back(task);
+            }
+        }
+        catch (const nlohmann::json::exception&)
+        {
+
+            input.close();
+            tasks_list.clear();
+            std::error_code ec;
+            std::filesystem::rename("data.json", "data_damaged.json", ec);
+
+            clear_screen();
+            std::cout << "Your saved tasks file was damaged and could not be read.\n"
+                      << "A copy was kept as 'data_damaged.json'. Starting with an empty list.\n\n";
+            pause_screen(false);
+
+            save_tasks_to_json(tasks_list);
         }
 
     }
     else {
-        // If the file doesn't exist, create a new one
         save_tasks_to_json(tasks_list);
     }
 }
@@ -69,14 +97,14 @@ bool check_empty_list(std::vector<tasks>& list)
 
 void draw_list(std::vector<tasks> list)
 {
-    system("cls");
+    clear_screen();
 
 
     if (check_empty_list(list))
     {
 
         std::cout << "you have no tasks to do.\n\n";
-        system("pause");
+        pause_screen();
 
     }
     else
@@ -151,11 +179,11 @@ void draw_list(std::vector<tasks> list)
 void show_description(std::vector<tasks> list, int choice)
 {
 
-    system("cls");
+    clear_screen();
 
     list[choice - 1].display_description();
 
-    system("pause");
+    pause_screen();
 
 }
 
@@ -203,7 +231,7 @@ void view_tasks(std::vector<tasks>& tasks_list)
 
                     if (choice2 <= 0 || choice2 > tasks_list.size())
                     {
-                        system("cls");
+                        clear_screen();
                         draw_list(tasks_list);
                         std::cout << "\nthere is no task with this number, please try again\n";
 
@@ -217,7 +245,7 @@ void view_tasks(std::vector<tasks>& tasks_list)
                 break;
 
             case 2:
-                system("cls");
+                clear_screen();
                 do
                 {
                     draw_list(tasks_list);
@@ -229,12 +257,12 @@ void view_tasks(std::vector<tasks>& tasks_list)
                         std::cin.clear();
                         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
                         draw_list(tasks_list);
-                        std::cout << "Invalid input. enter the number of the task that you want to see its description: ";
+                        std::cout << "Invalid input. enter the number of the task that you want to change its completion state: ";
                     }
 
                     if (choice2 <= 0 || choice2 > tasks_list.size())
                     {
-                        system("cls");
+                        clear_screen();
                         draw_list(tasks_list);
                         std::cout << "\nthere is no task with this number, please try again\n";
 
@@ -266,14 +294,14 @@ void add_task(std::vector<tasks>& list)
 
 
 
-    system("cls");
+    clear_screen();
 
     std::string temp_name{ };
     std::cout << "enter the name of the task: ";
     std::getline(std::cin >> std::ws, temp_name);
 
 
-    system("cls");
+    clear_screen();
     std::string temp_description{ "no_description" };
     int decision{ 0 };
 
@@ -283,7 +311,7 @@ void add_task(std::vector<tasks>& list)
         std::cout << "do you want to add a description to your task? \n1- Yes \n2- No \n(choose by number): ";
         while (!(std::cin >> decision)) {
 
-            system("cls");
+            clear_screen();
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
@@ -296,7 +324,7 @@ void add_task(std::vector<tasks>& list)
 
             if (decision == 1)
             {
-                system("cls");
+                clear_screen();
                 std::cout << "write down the task description:\n";
                 std::getline(std::cin >> std::ws, temp_description);
 
@@ -306,7 +334,7 @@ void add_task(std::vector<tasks>& list)
         else
         {
 
-            system("cls");
+            clear_screen();
             std::cout << "invalid input, please try again\n";
             decision = 0;
 
@@ -318,7 +346,7 @@ void add_task(std::vector<tasks>& list)
     int temp_month{};
     int temp_day{};
 
-    system("cls");
+    clear_screen();
     std::cout << "now add the date that you aim to achieve your task in \nfirst the year: ";
     while (!(std::cin >> temp_year)) {
 
@@ -328,7 +356,7 @@ void add_task(std::vector<tasks>& list)
         std::cout << "Invalid input. Please enter an integer: ";
     }
 
-    system("cls");
+    clear_screen();
     std::cout << "now the month: ";
     while (!(std::cin >> temp_month)) {
 
@@ -338,7 +366,7 @@ void add_task(std::vector<tasks>& list)
         std::cout << "Invalid input. Please enter an integer: ";
     }
 
-    system("cls");
+    clear_screen();
     std::cout << "finally the day: ";
     while (!(std::cin >> temp_day)) {
 
@@ -355,9 +383,9 @@ void add_task(std::vector<tasks>& list)
     list.push_back(temp_task);
     save_tasks_to_json(list);
 
-    system("cls");
+    clear_screen();
     std::cout << "the task has been added successfully\n";
-    system("pause");
+    pause_screen();
 }
     
 
@@ -386,7 +414,7 @@ void add_task(std::vector<tasks>& list)
             if (choice < 1 || choice > 3)
             {
 
-               system("cls");
+               clear_screen();
                std::cout << "there is no option with that number, please try again \n\n";
 
             }
@@ -400,7 +428,7 @@ void add_task(std::vector<tasks>& list)
 
         case 1:
 
-            system("cls");
+            clear_screen();
 
             do
             {
@@ -421,7 +449,7 @@ void add_task(std::vector<tasks>& list)
                 if (index < 1 || index > list.size())
                 {
 
-                    system("cls");
+                    clear_screen();
                     std::cout << "there is no task with this number, please try again \n\n";
 
                 }
@@ -434,17 +462,8 @@ void add_task(std::vector<tasks>& list)
 
         case 2:
 
-            for (int c{ 0 }; c < list.size(); c++)
-            {
-
-                if (list[c].is_complete())
-                {
-
-                    list.erase(list.begin() + c);
-
-                }
-
-            }
+            list.erase(std::remove_if(list.begin(), list.end(),
+                [](tasks& t) { return t.is_complete(); }), list.end());
 
             save_tasks_to_json(list);
 
@@ -466,11 +485,11 @@ int main()
     int choice{ 0 };
 
         do{
-            system("cls");
+            clear_screen();
             std::cout << "1- see my tasks \n2- add a new task \n3- delete a task \n4- exit the program \nenter the number of the operation that you want to do: ";
             while (!(std::cin >> choice)) {
 
-                system("cls");
+                clear_screen();
                 std::cin.clear();
                 std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
@@ -498,8 +517,9 @@ int main()
                 if(check_empty_list(tasks_list) == true) 
                 {
 
-                    system("cls");
-                    std::cout << "there is no tasks to delete!";
+                    clear_screen();
+                    std::cout << "there are no tasks to delete!\n\n";
+                    pause_screen();
                     break;
 
                 }
