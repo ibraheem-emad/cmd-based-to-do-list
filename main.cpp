@@ -12,6 +12,25 @@
 
 using json = nlohmann::json;
 
+int read_int(int min, int max, const std::string& retry_message)
+{
+    int value{};
+    while (true)
+    {
+        if (std::cin >> value && value >= min && value <= max)
+        {
+            return value;
+        }
+        if (std::cin.eof())
+        {
+            std::exit(0);
+        }
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << retry_message;
+    }
+}
+
 void save_tasks_to_json(const std::vector<tasks> &tasks_list)
 {
     std::ofstream output("data.json.tmp");
@@ -215,67 +234,22 @@ void view_tasks(std::vector<tasks> &tasks_list)
         {
 
             std::cout << "\nwhat do you want to do? \n1- read the description of one of the tasks \n2- change a task state to completed or to not completed \n3- go back to main menu \nchoose by number: ";
-            while (!(std::cin >> choice1))
-            {
-
-                std::cin.clear();
-                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-                draw_list(tasks_list);
-                std::cout << "\nInvalid input. Please enter an integer\n\n1- read the description of one of the tasks \n2- mark a task as completed \n3- go back to main menu \nchoose by number: ";
-            }
+            choice1 = read_int(1, 3, "Please choose 1, 2 or 3: ");
 
             switch (choice1)
             {
             case 1:
-                do
-                {
-                    std::cout << "\nenter the number of the task that you want to see its description: ";
-
-                    while (!(std::cin >> choice2))
-                    {
-
-                        std::cin.clear();
-                        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-                        draw_list(tasks_list);
-                        std::cout << "Invalid input. enter the number of the task that you want to see its description: ";
-                    }
-
-                    if (choice2 <= 0 || choice2 > tasks_list.size())
-                    {
-                        clear_screen();
-                        draw_list(tasks_list);
-                        std::cout << "\nthere is no task with this number, please try again\n";
-                    }
-
-                } while (choice2 <= 0 || choice2 > tasks_list.size());
+                std::cout << "\nenter the number of the task that you want to see its description: ";
+                choice2 = read_int(1, static_cast<int>(tasks_list.size()), "There is no task with this number, try again: ");
 
                 show_description(tasks_list, choice2);
                 break;
 
             case 2:
                 clear_screen();
-                do
-                {
-                    draw_list(tasks_list);
-                    std::cout << "\nenter the number of the task that you want to change its completion state: ";
-
-                    while (!(std::cin >> choice2))
-                    {
-
-                        std::cin.clear();
-                        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-                        draw_list(tasks_list);
-                        std::cout << "Invalid input. enter the number of the task that you want to change its completion state: ";
-                    }
-
-                    if (choice2 <= 0 || choice2 > tasks_list.size())
-                    {
-                        clear_screen();
-                        draw_list(tasks_list);
-                        std::cout << "\nthere is no task with this number, please try again\n";
-                    }
-
-                } while (choice2 <= 0 || choice2 > tasks_list.size());
+                draw_list(tasks_list);
+                std::cout << "\nenter the number of the task that you want to change its completion state: ";
+                choice2 = read_int(1, static_cast<int>(tasks_list.size()), "There is no task with this number, try again: ");
 
                 tasks_list[choice2 - 1].change_completion_state();
 
@@ -302,41 +276,15 @@ void add_task(std::vector<tasks> &list)
 
     clear_screen();
     std::string temp_description{"no_description"};
-    int decision{0};
+    std::cout << "do you want to add a description to your task? \n1- Yes \n2- No \n(choose by number): ";
+    int decision = read_int(1, 2, "Please choose 1 or 2: ");
 
-    do
+    if (decision == 1)
     {
-
-        std::cout << "do you want to add a description to your task? \n1- Yes \n2- No \n(choose by number): ";
-        while (!(std::cin >> decision))
-        {
-
-            clear_screen();
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-
-            std::cout << "Invalid input. Please enter something from the choices list \ndo you want to add a description to your task? \n1- Yes \n2- No \n(choose by number):";
-        }
-
-        if (decision == 1 || decision == 2)
-        {
-            std::cin.ignore();
-
-            if (decision == 1)
-            {
-                clear_screen();
-                std::cout << "write down the task description:\n";
-                std::getline(std::cin >> std::ws, temp_description);
-            }
-        }
-        else
-        {
-
-            clear_screen();
-            std::cout << "invalid input, please try again\n";
-            decision = 0;
-        }
-    } while (!decision);
+        clear_screen();
+        std::cout << "write down the task description:\n";
+        std::getline(std::cin >> std::ws, temp_description);
+    }
 
     int temp_year{};
     int temp_month{};
@@ -344,36 +292,15 @@ void add_task(std::vector<tasks> &list)
 
     clear_screen();
     std::cout << "now add the date that you aim to achieve your task in \nfirst the year: ";
-    while (!(std::cin >> temp_year))
-    {
-
-        std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-
-        std::cout << "Invalid input. Please enter an integer: ";
-    }
+    temp_year = read_int(1900, 2100, "Year must be 1900 to 2100, try again: ");
 
     clear_screen();
     std::cout << "now the month: ";
-    while (!(std::cin >> temp_month))
-    {
-
-        std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-
-        std::cout << "Invalid input. Please enter an integer: ";
-    }
+    temp_month = read_int(1, 12, "Month must be 1 to 12, try again: ");
 
     clear_screen();
     std::cout << "finally the day: ";
-    while (!(std::cin >> temp_day))
-    {
-
-        std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-
-        std::cout << "Invalid input. Please enter an integer: ";
-    }
+    temp_day = read_int(1, 31, "Day must be 1 to 31, try again: ");
 
     date temp_date(temp_year, temp_month, temp_day);
 
@@ -394,26 +321,8 @@ void remove_task(std::vector<tasks> &list)
 
     draw_list(list);
 
-    do
-    {
-        std::cout << "\nwhat do you want to do?\n \n1- delete a specific task \n2- delete all completed tasks \n3- return to main menu \n\nenter the number of your choice: ";
-        while (!(std::cin >> choice))
-        {
-
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-
-            std::cout << "Invalid input. Please enter an integer: ";
-        }
-
-        if (choice < 1 || choice > 3)
-        {
-
-            clear_screen();
-            std::cout << "there is no option with that number, please try again \n\n";
-        }
-
-    } while (choice < 1 || choice > 3);
+    std::cout << "\nwhat do you want to do?\n \n1- delete a specific task \n2- delete all completed tasks \n3- return to main menu \n\nenter the number of your choice: ";
+    choice = read_int(1, 3, "Please choose 1, 2 or 3: ");
 
     switch (choice)
     {
@@ -422,30 +331,9 @@ void remove_task(std::vector<tasks> &list)
 
         clear_screen();
 
-        do
-        {
-
-            draw_list(list);
-
-            std::cout << "\nenter the number of the task that you want to delete: ";
-
-            while (!(std::cin >> index))
-            {
-
-                std::cin.clear();
-                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-
-                std::cout << "Invalid input. Please enter an integer: ";
-            }
-
-            if (index < 1 || index > list.size())
-            {
-
-                clear_screen();
-                std::cout << "there is no task with this number, please try again \n\n";
-            }
-
-        } while (index < 1 || index > list.size());
+        draw_list(list);
+        std::cout << "\nenter the number of the task that you want to delete: ";
+        index = read_int(1, static_cast<int>(list.size()), "There is no task with this number, try again: ");
 
         list.erase(list.begin() + index - 1);
         save_tasks_to_json(list);
@@ -477,15 +365,7 @@ int main()
     {
         clear_screen();
         std::cout << "1- see my tasks \n2- add a new task \n3- delete a task \n4- exit the program \nenter the number of the operation that you want to do: ";
-        while (!(std::cin >> choice))
-        {
-
-            clear_screen();
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-
-            std::cout << "Invalid input. Please enter an integer \n1- see my tasks \n2- add a new task \n3- delete a task \n4- exit the program \nenter the number of the operation that you want to do: ";
-        }
+        choice = read_int(1, 4, "Please choose 1 to 4: ");
 
         switch (choice)
         {
