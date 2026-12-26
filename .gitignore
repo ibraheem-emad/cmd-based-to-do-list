@@ -1,7 +1,7 @@
 data.json
 data.json.tmp
 data_damaged.json
-build/
+build*/
 out/
 *.exe
 *.obj

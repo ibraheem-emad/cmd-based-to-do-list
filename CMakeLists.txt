@@ -1,16 +1,7 @@
 cmake_minimum_required(VERSION 3.23)
+project(cmd-based-to-do-list CXX)
 
-project(cmd-based-to-do-list)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_executable(todo)
-
-target_sources(todo
-  PRIVATE
-    main.cpp
-    date.h
-    date.cpp
-    tasks.h
-    tasks.cpp
-    console.h
-    nlohmann/json.hpp
-)
+add_executable(todo main.cpp date.cpp tasks.cpp)
